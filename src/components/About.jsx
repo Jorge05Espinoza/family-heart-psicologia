@@ -1,19 +1,21 @@
+import psicologoImg from '../img/psicologo.png';
+
 function About() {
   return (
     <section className="py-5" id="sobre-mi">
       <div className="container">
         <div className="row align-items-center">
           
-          <div className="col-md-6">
+          <div style={{marginTop: "200px", marginBottom: "50px"}} className="col-md-6">
             <img 
-              src="https://via.placeholder.com/400"
+              src={psicologoImg}
               className="img-fluid rounded shadow"
-              alt="psicologa"
+              alt="psicóloga"
             />
           </div>
 
           <div className="col-md-6">  
-            <h2 style={{ color: "#7E6A8C" }}>Sobre mí</h2>
+            <h2 style={{ color: "#7E6A8C",  }}>Sobre mí</h2>
             <p>
               Soy psicóloga especializada en atención a adolescentes y adultos, enfocada en 
               el tratamiento de ansiedad, depresión e ideación suicida.
