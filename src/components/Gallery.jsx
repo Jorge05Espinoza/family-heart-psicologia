@@ -24,7 +24,7 @@ function Gallery() {
     <section className="py-5 text-center">
       <div className="container">
         
-        <h2 style={{ color: "#7E6A8C", marginBottom: "40px" }}>
+        <h2 style={{ color: "#7E6A8C", marginBottom: "40px", marginTop: "150px" }}>
           Consultorio
         </h2>
 

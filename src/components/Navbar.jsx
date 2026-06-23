@@ -3,7 +3,7 @@ function Navbar() {
     <nav className="navbar navbar-expand-lg fixed-top shadow-sm" style={{ backgroundColor: "#fff" }}>
       <div className="container">
         <a className="navbar-brand fw-light" style={{ color: "#7E6A8C", fontSize: "1.5rem" }}>
-          Ana Lilia Lin
+          Psicóloga Profesional
         </a>
 
         <button className="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#menu">
@@ -29,12 +29,12 @@ function Navbar() {
             </li>
           </ul>
 
-          <button 
+          <a
             className="btn ms-3 rounded-pill"
-            style={{ backgroundColor: "#7E6A8C", color: "white" }}
-          >
-            Agendar cita
-          </button>
+            href="#agendar"
+            style={{ backgroundColor: "#7E6A8C", color: "white" }}>
+            Agendar
+          </a>
         </div>
       </div>
     </nav>

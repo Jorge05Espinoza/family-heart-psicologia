@@ -61,7 +61,8 @@ function Hero() {
             backgroundColor: "#E8DCEB", 
             color: "#7E6A8C",
             padding: "12px 30px",
-            fontWeight: "500"
+            fontWeight: "500",
+            textDecoration: "none"
           }}
           onClick={handleAgendarCita}
         >
