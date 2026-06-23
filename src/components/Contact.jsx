@@ -11,13 +11,11 @@ function Contact() {
           <div className="contact-info">
 
             <div className="contact-item">
-              <span>📞</span>
-              <p>667 119 6700</p>
+              <p>📞 667 119 6700</p>
             </div>
 
             <div className="contact-item">
-              <span>✉️</span>
-              <p>analilialinurias@gmail.com</p>
+              <p>✉️  analilialinurias@gmail.com</p>
             </div>
 
           </div>
