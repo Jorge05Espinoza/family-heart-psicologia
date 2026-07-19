@@ -18,9 +18,15 @@ function Testimonios() {
   ];
 
   return (
-    <section className="testimonios-section">
+    <section id="testimonios" className="testimonios-section">
       <div className="container">
-        <h2 className="testimonios-title">Lo que dicen mis pacientes</h2>
+
+        <p className="testimonios-eyebrow">TESTIMONIOS</p>
+
+        <h2 className="testimonios-title">
+          Lo que dicen <em>mis pacientes</em>
+        </h2>
+
         <div className="row justify-content-center g-4">
           {testimonios.map((t, i) => (
             <div className="col-md-4" key={i}>
@@ -38,6 +44,7 @@ function Testimonios() {
             </div>
           ))}
         </div>
+
       </div>
     </section>
   );

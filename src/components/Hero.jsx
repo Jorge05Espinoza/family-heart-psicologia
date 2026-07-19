@@ -1,76 +1,64 @@
+import AgendarButton from "./AgendarButton";
+
 function Hero() {
-  const handleAgendarCita = () => {
-    const contacto = document.getElementById("contacto");
-    if (contacto) {
-      contacto.scrollIntoView({ behavior: "smooth" });
-    }
+  const handleVerServicios = () => {
+    document.getElementById("servicios")?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
-    <section 
-      id="inicio"
-      className="d-flex align-items-center hero-bg"
-      style={{
-        height: "100vh",
-        color: "white",
-        position: "relative"
-      }}
-    >
-      <div style={{
-        position: "absolute",
-        inset: 0,
-        background: "linear-gradient(rgba(255,255,255,0.6), rgba(255,255,255,0.2))"
-      }} />
+    <section id="inicio" className="hero-section">
+      <div className="hero-blob hero-blob-1"></div>
+      <div className="hero-blob hero-blob-2"></div>
 
-      <div className="container text-center" style={{ position: "relative", zIndex: 2 }}>
-        
-        <h1 className="hero-title" style={{ 
-          fontWeight: "300", 
-          fontSize: "3.8rem",
-          letterSpacing: "1px",
-          color: "#4A4453"
-        }}>
-          Dra.Ana Lilia Lin
-        </h1>
+      <div className="container">
+        <div className="row align-items-center gy-5">
 
-        <h4 className="hero-subtitle" style={{ 
-          marginTop: "15px", 
-          opacity: 0.95,
-          fontWeight: "400",
-          color: "#4A4453"
-        }}>
-          Psicóloga
-        </h4>
+          <div className="col-lg-7">
+            <p className="hero-eyebrow">— PSICOLOGÍA CLÍNICA · CULIACÁN</p>
 
-        <p className="hero-text"
-          style={{ 
-            maxWidth: "550px", 
-            margin: "30px auto",
-            lineHeight: "1.8",
-            fontSize: "1.1rem",
-            color: "#4A4453"
-          }}
-        >
-          Atención psicológica a adolescentes y adultos, especialista en ansiedad, 
-          depresión e ideación suicida.
-        </p>
+            <h1 className="hero-title">
+              Family Heart: <em>Psicología Integral</em>
+            </h1>
 
-        <button 
-          className="btn btn-lg rounded-pill hero-btn"
-          style={{ 
-            backgroundColor: "#E8DCEB", 
-            color: "#7E6A8C",
-            padding: "12px 30px",
-            fontWeight: "500",
-            textDecoration: "none"
-          }}
-          onClick={handleAgendarCita}
-        >
-          Agendar cita
-        </button>
+            <p className="hero-text">
+              Espacio de apoyo emocional y herramientas prácticas para cada etapa de tu vida.
+              Transforma tus pensamientos, para transformar tu vida. Nos especializamos en
+              Terapia Cognitivo Conductual (TCC), un enfoque científico y orientado a la acción.
+              Trabajamos juntos para identificar patrones de pensamiento negativos y cambiarlos
+              por herramientas prácticas que te ayudarán a superar la ansiedad, la depresión y el estrés.
+            </p>
 
+            <div className="hero-buttons">
+              <AgendarButton
+                className="btn btn-lg rounded-pill hero-btn-primary"
+                text="Agendar una cita →"
+              />
+              <button className="btn btn-lg rounded-pill hero-btn-outline" onClick={handleVerServicios}>
+                Ver servicios
+              </button>
+            </div>
+
+            <ul className="hero-checklist">
+              <li>✓ Terapia Presencial: entorno seguro y privado</li>
+              <li>✓ Sesiones Online: misma calidad desde tu hogar</li>
+            </ul>
+          </div>
+
+          <div className="col-lg-5">
+            <div className="hero-quote-panel">
+              <span className="hero-quote-mark">“</span>
+              <p className="hero-quote-panel-text">
+                Cuidando el bienestar de lo que más amas.
+              </p>
+              <div className="hero-quote-divider"></div>
+              <span className="hero-quote-panel-tag">Family Heart · Psicología Integral</span>
+            </div>
+          </div>
+
+        </div>
       </div>
     </section>
   );
 }
-export default Hero; 
+
+export default Hero;

@@ -2,24 +2,26 @@ import Navbar from "../components/Navbar";
 import Hero from "../components/Hero";
 import About from "../components/About";
 import Services from "../components/Services";
+import Enfoque from "../components/Enfoque";
+import CtaBand from "../components/CtaBand";
 import Testimonios from "../components/Testimonios";
-import Gallery from "../components/Gallery";
+import FAQ from "../components/FAQ";
 import Contact from "../components/Contact";
-import ChatbotBubble from "../components/ChatbotBubble";
+import CookieBanner from "../components/CookieBanner";
 
 function Home() {
   return (
     <>
       <Navbar />
       <Hero />
-      <div className="sections-bg">
-        <About />
-        <Services />
-        <Testimonios />
-        <Gallery />
-      </div>
+      <About />
+      <Services />
+      <Enfoque />
+      <CtaBand />
+      <Testimonios />
+      <FAQ />
       <Contact />
-      <ChatbotBubble />
+      <CookieBanner />
     </>
   );
 }
