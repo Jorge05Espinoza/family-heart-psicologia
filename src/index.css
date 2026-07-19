@@ -887,7 +887,8 @@ code {
   margin-bottom: 30px;
 }
 
-.social-links a {
+.social-links a,
+.social-links button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -897,9 +898,12 @@ code {
   background: #ffffff;
   color: var(--primary-dark);
   transition: 0.3s;
+  border: none;
+  cursor: pointer;
 }
 
-.social-links a:hover {
+.social-links a:hover,
+.social-links button:hover {
   background: var(--primary);
   color: white;
 }
