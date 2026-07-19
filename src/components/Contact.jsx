@@ -12,7 +12,7 @@ function Contact() {
   const datos = [
     { icono: Phone, label: "Teléfono", valor: "667 119 6700" },
     { icono: Mail, label: "Correo", valor: "analilialinurias@gmail.com" },
-    { icono: MapPin, label: "Dirección", valor: "Av. Huatabampo 123, Hermosillo, Sonora, C.P. 83000" }
+    { icono: MapPin, label: "Dirección", valor: "Calle Pompei 5256 Col.Stanza Toscana, Culiacán Sinaloa" }
   ];
 
   return (
