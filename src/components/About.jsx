@@ -18,8 +18,8 @@ function About() {
                 className="about-image"
               />
               <div className="about-badge">
-                <span className="about-badge-label">Cédula profesional</span>
-                <span className="about-badge-text">Psicóloga clínica certificada</span>
+                <span className="about-badge-label">Especialidad</span>
+                <span className="about-badge-text">Terapia Cognitivo Conductual (TCC)</span>
               </div>
             </div>
           </div>
@@ -36,7 +36,7 @@ function About() {
 
               <p>
                 Graduada de la Universidad de Occidente, con maestría en psicología clínica
-                por la Universidad del Golfo de California y especialidad en Promoción de la
+                por la Universidad del Golfo de California y Especialidad en Promoción de la
                 Salud y Prevención del Comportamiento Adictivo por la Universidad Autónoma de
                 México, con especialización clínica en Terapia Cognitivo Conductual (TCC).
               </p>

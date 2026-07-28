@@ -1,6 +1,6 @@
 import { useState } from "react";
-import navbarIcon from "../img/navbar-icon.png";
 import AgendarButton from "./AgendarButton";
+import navbarIcon from "../img/navbar-icon.png";
 
 function Navbar() {
   const [menuAbierto, setMenuAbierto] = useState(false);
@@ -11,13 +11,8 @@ function Navbar() {
   return (
     <nav className="navbar navbar-expand-lg fixed-top shadow-sm" style={{ backgroundColor: "#fff" }}>
       <div className="container">
-        <a
-          className="navbar-brand fw-light d-flex align-items-center gap-2"
-          href="#inicio"
-          onClick={cerrarMenu}
-          style={{ color: "var(--primary)", fontSize: "1.4rem", fontFamily: "'Playfair Display', serif" }}
-        >
-          <img src={navbarIcon} alt="Family Heart" style={{ width: "34px", height: "34px" }} />
+        <a className="navbar-brand fw-light navbar-brand-logo" href="#inicio" style={{ color: "var(--primary)", fontSize: "1.4rem", fontFamily: "'Playfair Display', serif" }}>
+          <img src={navbarIcon} alt="Family Heart" className="navbar-logo-img" />
           Family Heart
         </a>
 

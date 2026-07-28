@@ -1,18 +1,20 @@
 import { useState } from "react";
-import { Phone, Mail, MapPin } from "lucide-react";
-import navbarIcon from "../img/navbar-icon.png";
+import { Phone, Mail, MapPin, Lock  } from "lucide-react";
 import ContactForm from "./ContactForm";
 import LegalModal from "./LegalModal";
-import AgendarButton from "./AgendarButton";
+import { Link } from "react-router-dom";
+import BookingCalendar from "./BookingCalendar";
+import navbarIcon from "../img/navbar-icon.png";
 
 function Contact() {
   const year = new Date().getFullYear();
   const [modalAbierto, setModalAbierto] = useState(null);
+  const [modo, setModo] = useState("agendar"); // "agendar" | "dudas"
 
   const datos = [
-    { icono: Phone, label: "Teléfono", valor: "667 119 6700" },
-    { icono: Mail, label: "Correo", valor: "analilialinurias@gmail.com" },
-    { icono: MapPin, label: "Dirección", valor: "Calle Pompei 5256 Col.Stanza Toscana, Culiacán Sinaloa" }
+    { icono: Phone, label: "Teléfono", valor: "662 000 0000" },
+    { icono: Mail, label: "Correo", valor: "contacto@familyheart.demo" },
+    { icono: MapPin, label: "Dirección", valor: "Culiacan, Sinaloa" }
   ];
 
   return (
@@ -25,43 +27,50 @@ function Contact() {
             Agenda tu cita o <em>resuelve tus dudas</em>
           </h2>
           <p className="contact-subtitle">
-            Respondo personalmente cada consulta. Escríbeme por el medio que te resulte más cómodo.
+            Respondo personalmente cada consulta. Elige la opción que mejor te funcione.
           </p>
         </div>
 
-        <div className="contact-path-label">
-          <span className="contact-path-badge">Opción rápida</span>
-          <p>¿Ya sabes que quieres una cita? Resérvala directo en el calendario.</p>
+        <div className="contact-toggle">
+          <button
+            className={`contact-toggle-btn ${modo === "agendar" ? "active" : ""}`}
+            onClick={() => setModo("agendar")}
+          >
+            Ya sé que quiero una cita
+          </button>
+          <button
+            className={`contact-toggle-btn ${modo === "dudas" ? "active" : ""}`}
+            onClick={() => setModo("dudas")}
+          >
+            Tengo dudas antes
+          </button>
         </div>
 
-        <div className="contact-cta">
-          <AgendarButton
-            className="btn-whatsapp"
-            text="Agendar una cita →"
-          />
-          <p className="calendly-note">
-            Al agendar, indícanos si prefieres tu sesión presencial u online. Para citas
-            presenciales, te compartiremos la dirección por WhatsApp.
-          </p>
-        </div>
+        {modo === "agendar" && (
+          <div className="contact-cta">
+            <BookingCalendar />
+            <p className="calendly-note">
+              Al agendar, indícanos si prefieres tu sesión presencial u online. Para citas
+              presenciales, te compartiremos la dirección por WhatsApp.
+            </p>
+          </div>
+        )}
 
-        <div className="contact-or-divider">
-          <span>o</span>
-        </div>
-
-        <div className="contact-path-label">
-          <span className="contact-path-badge contact-path-badge--alt">Tengo dudas antes</span>
-          <p>Cuéntanos tu situación y te respondemos por WhatsApp antes de agendar.</p>
-        </div>
-
-        <ContactForm />
+        {modo === "dudas" && (
+          <div className="contact-dudas">
+            <p className="contact-dudas-intro">
+              Cuéntanos tu situación y te respondemos por WhatsApp antes de agendar.
+            </p>
+            <ContactForm />
+          </div>
+        )}
 
         <div className="consent-download">
           <p className="consent-text">
             ¿Ya tienes tu primera cita agendada? Descarga y revisa el consentimiento informado
             antes de tu sesión.
           </p>
-          <a
+            <a
             href="/docs/consentimiento_informado.pdf"
             download
             className="consent-download-btn"
@@ -87,7 +96,6 @@ function Contact() {
           })}
         </div>
 
-        {/* Redes sociales */}
         <div className="social-links">
           <button type="button" aria-label="Instagram (próximamente)">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -106,20 +114,24 @@ function Contact() {
         <div className="contact-divider" />
 
         <div className="contact-brand">
-          <img src={navbarIcon} alt="Family Heart" className="contact-brand-icon-img" />
+          <img src={navbarIcon} alt="Family Heart" className="footer-logo-img" />
           <span className="contact-brand-name">Family Heart</span>
         </div>
 
         <p className="contact-copy">
-          © {year} Family Heart: Psicología Integral · Ana Lilia Lin Urias
+          © {year} Family Heart: Psicología Integral · Proyecto demo de portafolio
         </p>
-
+        
         <p className="legal-links">
           <button onClick={() => setModalAbierto("privacidad")}>Aviso de Privacidad</button>
           <span>·</span>
           <button onClick={() => setModalAbierto("terminos")}>Términos y Condiciones</button>
         </p>
 
+        <Link to="/admin" className="admin-access-link" title="Acceso privado">
+          <Lock size={12} />
+          Acceso privado
+        </Link>
       </div>
 
       {modalAbierto && (

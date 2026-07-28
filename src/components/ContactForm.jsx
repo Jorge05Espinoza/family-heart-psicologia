@@ -2,7 +2,7 @@ import { useState } from "react";
 import emailjs from "@emailjs/browser";
 
 const EMAILJS_SERVICE_ID = "service_v4c6hrq";
-const EMAILJS_TEMPLATE_ID = "template_l4jhl8q";
+const EMAILJS_TEMPLATE_ID = "template_ns9v4m3";
 const EMAILJS_PUBLIC_KEY = "idRn1k6mWRC1s53yE";
 
 function ContactForm() {
@@ -32,7 +32,6 @@ function ContactForm() {
 
     setEnviando(true);
 
-    // 1. Enviar correo de confirmación (si dejó su correo)
     if (form.correo) {
       try {
         await emailjs.send(
@@ -46,11 +45,9 @@ function ContactForm() {
         );
       } catch (error) {
         console.error("Error al enviar el correo de confirmación:", error);
-        // No bloqueamos el flujo si el correo falla — WhatsApp sigue funcionando igual
       }
     }
 
-    // 2. Abrir WhatsApp con los datos (como ya funcionaba)
     const texto =
       `Hola, quisiera solicitar información / agendar una cita.%0A%0A` +
       `*Nombre:* ${form.nombre}%0A` +
