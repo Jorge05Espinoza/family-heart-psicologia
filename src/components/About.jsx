@@ -42,6 +42,11 @@ function About() {
               </p>
 
               <p>
+                Soy psicóloga con más de 22 años de experiencia acompañando a personas que
+                atraviesan ansiedad, depresión, estrés, adicciones y problemas de conducta.
+              </p>
+
+              <p>
                 Entiendo la psicoterapia como un proceso de colaboración activa.
                 Mi objetivo no es solo escuchar, sino trabajar contigo codo a codo
                 para desarmar los patrones de pensamiento que te limitan y
