@@ -1,5 +1,4 @@
 import { useState } from "react";
-import AgendarButton from "./AgendarButton";
 import navbarIcon from "../img/navbar-icon.png";
 
 function Navbar() {
@@ -36,16 +35,19 @@ function Navbar() {
             <li className="nav-item"><a className="nav-link" href="#contacto" onClick={cerrarMenu}>Contacto</a></li>
           </ul>
 
-          <AgendarButton
+          <a
             className="btn ms-3 rounded-pill"
-            styles={{
+            href="#contacto"
+            onClick={cerrarMenu}
+            style={{
               backgroundColor: "var(--primary)",
               color: "white",
               fontFamily: "'Montserrat', sans-serif",
               border: "none"
             }}
-            text="Agendar cita"
-          />
+          >
+            Agendar cita
+          </a>
         </div>
       </div>
     </nav>

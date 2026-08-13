@@ -820,3 +820,66 @@
   width: 24px;
   object-fit: contain;
 }
+.hero-illustration {
+  position: absolute;
+  width: 560px;
+  height: auto;
+  z-index: 0;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.hero-illustration-top {
+  top: -60px;
+  right: -80px;
+  animation: hero-illustration-sway 9s ease-in-out infinite;
+}
+
+.hero-illustration-bottom {
+  bottom: -90px;
+  left: -100px;
+  transform: scaleX(-1) rotate(6deg);
+  transform-origin: center;
+  opacity: 0.6;
+  animation: hero-illustration-sway-alt 10s ease-in-out infinite;
+}
+
+@keyframes hero-illustration-sway {
+  0%, 100% {
+    transform: rotate(0deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(1.5deg) translateY(8px);
+  }
+}
+
+@keyframes hero-illustration-sway-alt {
+  0%, 100% {
+    transform: scaleX(-1) rotate(6deg) translateY(0px);
+  }
+  50% {
+    transform: scaleX(-1) rotate(4.5deg) translateY(-8px);
+  }
+}
+
+@media (max-width: 991px) {
+  .hero-illustration {
+    width: 380px;
+  }
+  .hero-illustration-bottom {
+    display: none;
+  }
+}
+
+@media (max-width: 576px) {
+  .hero-illustration-top {
+    width: 260px;
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-illustration {
+    animation: none;
+  }
+}

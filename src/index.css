@@ -89,9 +89,23 @@ code {
   font-style: italic;
   background-image: linear-gradient(120deg, var(--accent) 0%, var(--accent) 100%);
   background-repeat: no-repeat;
-  background-size: 100% 35%;
+  background-size: 0% 35%;
   background-position: 0 88%;
   padding: 0 4px;
+  animation: highlight-draw 1s ease-out 0.4s forwards;
+}
+
+@keyframes highlight-draw {
+  to {
+    background-size: 100% 35%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-title em {
+    animation: none;
+    background-size: 100% 35%;
+  }
 }
 
 .hero-text {
@@ -1417,4 +1431,110 @@ code {
   font-family: 'Montserrat', sans-serif;
   color: var(--text-dark);
   opacity: 0.7;
+}
+.hero-particles {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-particle {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.06);
+}
+
+.p1 { width: 14px; height: 14px; top: 20%; left: 15%; opacity: 0.55; animation: particle-float-a 12s ease-in-out infinite; }
+.p2 { width: 9px; height: 9px; top: 65%; left: 8%; opacity: 0.45; animation: particle-float-b 15s ease-in-out infinite; }
+.p3 { width: 12px; height: 12px; top: 30%; left: 55%; opacity: 0.5; animation: particle-float-a 10s ease-in-out infinite 2s; }
+.p4 { width: 8px; height: 8px; top: 75%; left: 48%; opacity: 0.4; animation: particle-float-b 14s ease-in-out infinite 1s; }
+.p5 { width: 11px; height: 11px; top: 15%; left: 38%; opacity: 0.5; animation: particle-float-a 13s ease-in-out infinite 3s; }
+
+@keyframes particle-float-a {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(15px, -25px); }
+}
+
+@keyframes particle-float-b {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-12px, -18px); }
+}
+
+@media (max-width: 767px) {
+  .p3, .p4 { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-particle {
+    animation: none;
+  }
+}
+.horario-dia-card {
+  border: 1px solid rgba(0,0,0,0.08);
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin-bottom: 14px;
+}
+
+.horario-dia-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.horario-dia-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem;
+  color: var(--text-dark);
+  cursor: pointer;
+}
+
+.horario-dia-badge-inactivo {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.75rem;
+  color: #b23a3a;
+  background: #fbdede;
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+
+.horario-dia-body {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(0,0,0,0.06);
+}
+
+.horario-modalidad-chips {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.horario-descanso-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.85rem;
+  color: var(--text-dark);
+}
+
+.horario-descanso-row .admin-login-input {
+  width: auto;
+}
+.booking-modalidad-nota {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.85rem;
+  color: var(--primary);
+  background: var(--secondary);
+  padding: 8px 14px;
+  border-radius: 10px;
+  margin-bottom: 14px;
 }

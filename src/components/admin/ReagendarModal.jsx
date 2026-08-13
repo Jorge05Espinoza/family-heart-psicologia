@@ -1,30 +1,16 @@
 import { useEffect, useState } from "react";
 import { collection, doc, updateDoc, deleteDoc, setDoc, getDocs, getDoc, query, where } from "firebase/firestore";
 import { db } from "../../firebase";
-
-const DIA_SEMANA = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
-
-function generarSlots(horaInicio, horaFin, duracionMin) {
-  const slots = [];
-  const [h, m] = horaInicio.split(":").map(Number);
-  const [hf, mf] = horaFin.split(":").map(Number);
-  let actual = h * 60 + m;
-  const fin = hf * 60 + mf;
-  while (actual + duracionMin <= fin) {
-    const hh = String(Math.floor(actual / 60)).padStart(2, "0");
-    const mm = String(actual % 60).padStart(2, "0");
-    slots.push(`${hh}:${mm}`);
-    actual += duracionMin;
-  }
-  return slots;
-}
+import { diaKeyDeFecha, generarSlotsDia } from "../../utils/horarios";
 
 function ReagendarModal({ cita, onClose, onReagendada }) {
   const [config, setConfig] = useState(null);
   const [bloqueos, setBloqueos] = useState([]);
   const [nuevaFecha, setNuevaFecha] = useState(cita.fecha);
+  const [diaConfigActual, setDiaConfigActual] = useState(null);
   const [slotsDisponibles, setSlotsDisponibles] = useState([]);
   const [nuevaHora, setNuevaHora] = useState("");
+  const [nuevaModalidad, setNuevaModalidad] = useState(cita.modalidad);
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
@@ -42,16 +28,24 @@ function ReagendarModal({ cita, onClose, onReagendada }) {
 
   useEffect(() => {
     const buscarSlots = async () => {
-      if (!config || !nuevaFecha) return;
+      if (!config || !config.dias || !nuevaFecha) return;
 
-      const fecha = new Date(nuevaFecha + "T00:00:00");
-      const diaKey = DIA_SEMANA[fecha.getDay()];
-      if (!config.diasLaborales.includes(diaKey) || bloqueos.includes(nuevaFecha)) {
+      const diaKey = diaKeyDeFecha(nuevaFecha);
+      const diaConfig = config.dias[diaKey];
+
+      if (!diaConfig || !diaConfig.activo || bloqueos.includes(nuevaFecha)) {
+        setDiaConfigActual(null);
         setSlotsDisponibles([]);
         setErrorMsg("No hay atención disponible ese día.");
         return;
       }
       setErrorMsg("");
+      setDiaConfigActual(diaConfig);
+
+      // Si la modalidad actual ya no aplica ese día, ajusta automáticamente
+      if (!diaConfig.modalidades.includes(nuevaModalidad)) {
+        setNuevaModalidad(diaConfig.modalidades[0]);
+      }
 
       const q = query(collection(db, "disponibilidad_ocupada"), where("fecha", "==", nuevaFecha));
       const snap = await getDocs(q);
@@ -59,10 +53,11 @@ function ReagendarModal({ cita, onClose, onReagendada }) {
         .filter((d) => d.id !== cita.id) // no cuentes el horario actual de esta misma cita como "ocupado"
         .map((d) => d.data().hora);
 
-      const todos = generarSlots(config.horaInicio, config.horaFin, config.duracionSesionMin);
+      const todos = generarSlotsDia(diaConfig, config.duracionSesionMin);
       setSlotsDisponibles(todos.filter((s) => !ocupados.includes(s)));
     };
     buscarSlots();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config, nuevaFecha, bloqueos, cita.id]);
 
   const handleGuardar = async () => {
@@ -75,6 +70,7 @@ function ReagendarModal({ cita, onClose, onReagendada }) {
       await updateDoc(doc(db, "citas", cita.id), {
         fecha: nuevaFecha,
         hora: nuevaHora,
+        modalidad: nuevaModalidad,
         estado: "pendiente"
       });
 
@@ -100,7 +96,7 @@ function ReagendarModal({ cita, onClose, onReagendada }) {
       <div className="reagendar-modal" onClick={(e) => e.stopPropagation()}>
         <h3 className="reagendar-titulo">Reagendar cita de {cita.nombrePaciente}</h3>
         <p className="reagendar-actual">
-          Actualmente: {cita.fecha} a las {cita.hora}
+          Actualmente: {cita.fecha} a las {cita.hora} · {cita.modalidad}
         </p>
 
         {cargando ? (
@@ -120,6 +116,27 @@ function ReagendarModal({ cita, onClose, onReagendada }) {
             />
 
             {errorMsg && <p className="booking-error">{errorMsg}</p>}
+
+            {diaConfigActual && diaConfigActual.modalidades.length > 1 && (
+              <>
+                <label className="admin-login-label" style={{ marginTop: 14 }}>Modalidad</label>
+                <select
+                  className="admin-login-input"
+                  value={nuevaModalidad}
+                  onChange={(e) => setNuevaModalidad(e.target.value)}
+                >
+                  {diaConfigActual.modalidades.map((m) => (
+                    <option key={m} value={m}>{m}</option>
+                  ))}
+                </select>
+              </>
+            )}
+
+            {diaConfigActual && diaConfigActual.modalidades.length === 1 && (
+              <p className="booking-modalidad-nota" style={{ marginTop: 14 }}>
+                Este día solo se atiende en modalidad <strong>{diaConfigActual.modalidades[0]}</strong>.
+              </p>
+            )}
 
             {slotsDisponibles.length > 0 && (
               <div className="booking-slots" style={{ marginTop: 16 }}>

@@ -1,6 +1,9 @@
-import AgendarButton from "./AgendarButton";
-
+import HeroIllustration from "./HeroIllustration";
 function Hero() {
+  const handleAgendarCita = () => {
+    document.getElementById("contacto")?.scrollIntoView({ behavior: "smooth" });
+  };
+
   const handleVerServicios = () => {
     document.getElementById("servicios")?.scrollIntoView({ behavior: "smooth" });
   };
@@ -9,7 +12,14 @@ function Hero() {
     <section id="inicio" className="hero-section">
       <div className="hero-blob hero-blob-1"></div>
       <div className="hero-blob hero-blob-2"></div>
-
+       <HeroIllustration />
+       <div className="hero-particles">
+          <span className="hero-particle p1"></span>
+          <span className="hero-particle p2"></span>
+          <span className="hero-particle p3"></span>
+          <span className="hero-particle p4"></span>
+          <span className="hero-particle p5"></span>
+        </div>
       <div className="container">
         <div className="row align-items-center gy-5">
 
@@ -29,10 +39,9 @@ function Hero() {
             </p>
 
             <div className="hero-buttons">
-              <AgendarButton
-                className="btn btn-lg rounded-pill hero-btn-primary"
-                text="Agendar una cita →"
-              />
+              <button className="btn btn-lg rounded-pill hero-btn-primary" onClick={handleAgendarCita}>
+                Agendar una cita →
+              </button>
               <button className="btn btn-lg rounded-pill hero-btn-outline" onClick={handleVerServicios}>
                 Ver servicios
               </button>

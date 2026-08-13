@@ -2,30 +2,16 @@ import { useEffect, useState } from "react";
 import { collection, addDoc, doc, setDoc, getDocs, getDoc, query, where } from "firebase/firestore";
 import { db } from "../../firebase";
 import emailjs from "@emailjs/browser";
+import { diaKeyDeFecha, generarSlotsDia } from "../../utils/horarios";
 
-const DIA_SEMANA = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
 const EMAILJS_SERVICE_ID = "service_v4c6hrq";
 const EMAILJS_TEMPLATE_ID_CITA = "template_l4jhl8q";
 const EMAILJS_PUBLIC_KEY = "idRn1k6mWRC1s53yE";
 
-function generarSlots(horaInicio, horaFin, duracionMin) {
-  const slots = [];
-  const [h, m] = horaInicio.split(":").map(Number);
-  const [hf, mf] = horaFin.split(":").map(Number);
-  let actual = h * 60 + m;
-  const fin = hf * 60 + mf;
-  while (actual + duracionMin <= fin) {
-    const hh = String(Math.floor(actual / 60)).padStart(2, "0");
-    const mm = String(actual % 60).padStart(2, "0");
-    slots.push(`${hh}:${mm}`);
-    actual += duracionMin;
-  }
-  return slots;
-}
-
 function NuevaCitaModal({ onClose, onCreada }) {
   const [config, setConfig] = useState(null);
   const [fecha, setFecha] = useState("");
+  const [diaConfigActual, setDiaConfigActual] = useState(null);
   const [slotsDisponibles, setSlotsDisponibles] = useState([]);
   const [hora, setHora] = useState("");
   const [permitirFueraDeHorario, setPermitirFueraDeHorario] = useState(false);
@@ -52,17 +38,34 @@ function NuevaCitaModal({ onClose, onCreada }) {
 
   useEffect(() => {
     const buscarSlots = async () => {
-      if (!config || !fecha) {
+      if (!config || !config.dias || !fecha) {
+        setDiaConfigActual(null);
         setSlotsDisponibles([]);
         return;
       }
+
+      const diaKey = diaKeyDeFecha(fecha);
+      const diaConfig = config.dias[diaKey];
+
+      if (!diaConfig || !diaConfig.activo) {
+        setDiaConfigActual(null);
+        setSlotsDisponibles([]);
+        return;
+      }
+
+      setDiaConfigActual(diaConfig);
+      if (!diaConfig.modalidades.includes(modalidad)) {
+        setModalidad(diaConfig.modalidades[0]);
+      }
+
       const q = query(collection(db, "disponibilidad_ocupada"), where("fecha", "==", fecha));
       const snap = await getDocs(q);
       const ocupados = snap.docs.map((d) => d.data().hora);
-      const todos = generarSlots(config.horaInicio, config.horaFin, config.duracionSesionMin);
+      const todos = generarSlotsDia(diaConfig, config.duracionSesionMin);
       setSlotsDisponibles(todos.filter((s) => !ocupados.includes(s)));
     };
     buscarSlots();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config, fecha]);
 
   const handleGuardar = async (e) => {
@@ -133,8 +136,7 @@ function NuevaCitaModal({ onClose, onCreada }) {
   };
 
   const hoyStr = new Date().toISOString().split("T")[0];
-  const diaKey = fecha ? DIA_SEMANA[new Date(fecha + "T00:00:00").getDay()] : null;
-  const diaFueraDeHorario = config && diaKey && !config.diasLaborales.includes(diaKey);
+  const diaFueraDeHorario = fecha && !diaConfigActual;
 
   return (
     <div className="reagendar-overlay" onClick={onClose}>
@@ -172,12 +174,6 @@ function NuevaCitaModal({ onClose, onCreada }) {
               onChange={(e) => setCorreo(e.target.value)}
             />
 
-            <label className="admin-login-label">Modalidad</label>
-            <select className="admin-login-input" value={modalidad} onChange={(e) => setModalidad(e.target.value)}>
-              <option value="Presencial">Presencial</option>
-              <option value="Online">Online</option>
-            </select>
-
             <label className="admin-login-label">Motivo de consulta</label>
             <select className="admin-login-input" value={motivoConsulta} onChange={(e) => setMotivoConsulta(e.target.value)}>
               <option value="">Selecciona una opción</option>
@@ -197,6 +193,7 @@ function NuevaCitaModal({ onClose, onCreada }) {
               onChange={(e) => {
                 setFecha(e.target.value);
                 setHora("");
+                setPermitirFueraDeHorario(false);
               }}
               required
             />
@@ -215,36 +212,60 @@ function NuevaCitaModal({ onClose, onCreada }) {
               </p>
             )}
 
-            {fecha && (!diaFueraDeHorario || permitirFueraDeHorario) && (
+            {diaConfigActual && diaConfigActual.modalidades.length > 1 ? (
+              <>
+                <label className="admin-login-label">Modalidad</label>
+                <select className="admin-login-input" value={modalidad} onChange={(e) => setModalidad(e.target.value)}>
+                  {diaConfigActual.modalidades.map((m) => (
+                    <option key={m} value={m}>{m}</option>
+                  ))}
+                </select>
+              </>
+            ) : diaConfigActual && diaConfigActual.modalidades.length === 1 ? (
+              <p className="booking-modalidad-nota">
+                Este día solo se atiende en modalidad <strong>{diaConfigActual.modalidades[0]}</strong>.
+              </p>
+            ) : (
+              <>
+                <label className="admin-login-label">Modalidad</label>
+                <select className="admin-login-input" value={modalidad} onChange={(e) => setModalidad(e.target.value)}>
+                  <option value="Presencial">Presencial</option>
+                  <option value="Online">Online</option>
+                </select>
+              </>
+            )}
+
+            {fecha && diaConfigActual && (
               <div className="booking-slots" style={{ marginTop: 10 }}>
                 <p className="admin-login-label">Hora</p>
-                {slotsDisponibles.length === 0 && !permitirFueraDeHorario ? (
+                {slotsDisponibles.length === 0 ? (
                   <p className="booking-error">No quedan horarios libres ese día.</p>
                 ) : (
-                  <>
-                    <div className="booking-slots-grid">
-                      {slotsDisponibles.map((s) => (
-                        <button
-                          type="button"
-                          key={s}
-                          className={`booking-slot-btn ${hora === s ? "active" : ""}`}
-                          onClick={() => setHora(s)}
-                        >
-                          {s}
-                        </button>
-                      ))}
-                    </div>
-                    {permitirFueraDeHorario && (
-                      <input
-                        type="time"
-                        className="admin-login-input"
-                        style={{ marginTop: 10 }}
-                        value={hora}
-                        onChange={(e) => setHora(e.target.value)}
-                      />
-                    )}
-                  </>
+                  <div className="booking-slots-grid">
+                    {slotsDisponibles.map((s) => (
+                      <button
+                        type="button"
+                        key={s}
+                        className={`booking-slot-btn ${hora === s ? "active" : ""}`}
+                        onClick={() => setHora(s)}
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
                 )}
+              </div>
+            )}
+
+            {fecha && permitirFueraDeHorario && (
+              <div style={{ marginTop: 10 }}>
+                <label className="admin-login-label">Hora (fuera de horario habitual)</label>
+                <input
+                  type="time"
+                  className="admin-login-input"
+                  value={hora}
+                  onChange={(e) => setHora(e.target.value)}
+                />
               </div>
             )}
 

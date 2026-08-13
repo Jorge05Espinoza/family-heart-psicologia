@@ -2,32 +2,18 @@ import { useEffect, useMemo, useState } from "react";
 import { collection, addDoc, doc, setDoc, getDocs, getDoc, query, where } from "firebase/firestore";
 import { db } from "../firebase";
 import emailjs from "@emailjs/browser";
+import { diaKeyDeFecha, generarSlotsDia } from "../utils/horarios";
 
-const DIA_SEMANA = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
 const EMAILJS_SERVICE_ID = "service_v4c6hrq";
-const EMAILJS_TEMPLATE_ID_CITA = "template_l4jhl8q"; // reemplaza con el que copiaste en el Paso 1
+const EMAILJS_TEMPLATE_ID_CITA = "template_l4jhl8q";
 const EMAILJS_PUBLIC_KEY = "idRn1k6mWRC1s53yE";
-const CONSENTIMIENTO_URL = "https://family-heart.netlify.app/docs/consentimiento_informado.pdf"; // reemplaza con tu dominio real una vez publicado
-
-function generarSlots(horaInicio, horaFin, duracionMin) {
-  const slots = [];
-  const [h, m] = horaInicio.split(":").map(Number);
-  const [hf, mf] = horaFin.split(":").map(Number);
-  let actual = h * 60 + m;
-  const fin = hf * 60 + mf;
-  while (actual + duracionMin <= fin) {
-    const hh = String(Math.floor(actual / 60)).padStart(2, "0");
-    const mm = String(actual % 60).padStart(2, "0");
-    slots.push(`${hh}:${mm}`);
-    actual += duracionMin;
-  }
-  return slots;
-}
+const CONSENTIMIENTO_URL = "https://family-heart.netlify.app/docs/consentimiento_informado.pdf";
 
 function BookingCalendar() {
   const [config, setConfig] = useState(null);
   const [bloqueos, setBloqueos] = useState([]);
   const [fechaSeleccionada, setFechaSeleccionada] = useState("");
+  const [diaConfigActual, setDiaConfigActual] = useState(null);
   const [horariosOcupados, setHorariosOcupados] = useState([]);
   const [horaSeleccionada, setHoraSeleccionada] = useState("");
   const [cargandoOcupados, setCargandoOcupados] = useState(false);
@@ -55,28 +41,38 @@ function BookingCalendar() {
     cargarConfig();
   }, []);
 
-  const diaValido = (fechaStr) => {
-    if (!config) return false;
-    const fecha = new Date(fechaStr + "T00:00:00");
-    const diaKey = DIA_SEMANA[fecha.getDay()];
-    if (!config.diasLaborales.includes(diaKey)) return false;
-    if (bloqueos.includes(fechaStr)) return false;
-    return true;
-  };
-
   const handleFechaChange = async (e) => {
     const fecha = e.target.value;
     setFechaSeleccionada(fecha);
     setHoraSeleccionada("");
     setMostrarForm(false);
     setErrorMsg("");
+    setDiaConfigActual(null);
 
-    if (!fecha) return;
+    if (!fecha || !config) return;
 
-    if (!diaValido(fecha)) {
+    const diaKey = diaKeyDeFecha(fecha);
+    const diaConfig = config.dias ? config.dias[diaKey] : null;
+
+    if (!diaConfig || !diaConfig.activo) {
       setErrorMsg("No hay atención disponible ese día. Elige otra fecha.");
       setHorariosOcupados([]);
       return;
+    }
+
+    if (bloqueos.includes(fecha)) {
+      setErrorMsg("Ese día no está disponible. Elige otra fecha.");
+      setHorariosOcupados([]);
+      return;
+    }
+
+    setDiaConfigActual(diaConfig);
+
+    // Si el día solo permite una modalidad, la seleccionamos automáticamente
+    if (diaConfig.modalidades.length === 1) {
+      setModalidad(diaConfig.modalidades[0]);
+    } else if (!diaConfig.modalidades.includes(modalidad)) {
+      setModalidad(diaConfig.modalidades[0]);
     }
 
     setCargandoOcupados(true);
@@ -87,11 +83,10 @@ function BookingCalendar() {
   };
 
   const slotsDisponibles = useMemo(() => {
-    if (!config || !fechaSeleccionada || !diaValido(fechaSeleccionada)) return [];
-    const todos = generarSlots(config.horaInicio, config.horaFin, config.duracionSesionMin);
+    if (!config || !diaConfigActual) return [];
+    const todos = generarSlotsDia(diaConfigActual, config.duracionSesionMin);
     return todos.filter((s) => !horariosOcupados.includes(s));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [config, fechaSeleccionada, horariosOcupados]);
+  }, [config, diaConfigActual, horariosOcupados]);
 
   const handleSeleccionarHora = (hora) => {
     setHoraSeleccionada(hora);
@@ -120,7 +115,6 @@ function BookingCalendar() {
         hora: horaSeleccionada
       });
 
-      // Enviar correo de confirmación, solo si dejó su correo
       if (correo) {
         try {
           await emailjs.send(
@@ -140,7 +134,6 @@ function BookingCalendar() {
           );
         } catch (emailError) {
           console.error("Error al enviar el correo de confirmación:", emailError);
-          // No bloqueamos el flujo si el correo falla — la cita ya quedó guardada
         }
       }
 
@@ -171,7 +164,7 @@ function BookingCalendar() {
     return <p className="booking-cargando">Cargando calendario disponible...</p>;
   }
 
-  if (!config) {
+  if (!config || !config.dias) {
     return (
       <p className="booking-error">
         El calendario de citas aún no está disponible. Por favor contáctanos por WhatsApp
@@ -201,6 +194,11 @@ function BookingCalendar() {
             <p className="booking-error">No quedan horarios disponibles ese día. Elige otra fecha.</p>
           ) : (
             <>
+              {diaConfigActual && diaConfigActual.modalidades.length === 1 && (
+                <p className="booking-modalidad-nota">
+                  Este día solo se atiende en modalidad <strong>{diaConfigActual.modalidades[0]}</strong>.
+                </p>
+              )}
               <p className="admin-login-label">Horarios disponibles</p>
               <div className="booking-slots-grid">
                 {slotsDisponibles.map((s) => (
@@ -234,11 +232,18 @@ function BookingCalendar() {
           <label className="admin-login-label">Correo electrónico</label>
           <input type="email" className="admin-login-input" value={correo} onChange={(e) => setCorreo(e.target.value)} />
 
-          <label className="admin-login-label">Modalidad</label>
-          <select className="admin-login-input" value={modalidad} onChange={(e) => setModalidad(e.target.value)}>
-            <option value="Presencial">Presencial</option>
-            <option value="Online">Online</option>
-          </select>
+          {diaConfigActual && diaConfigActual.modalidades.length > 1 ? (
+            <>
+              <label className="admin-login-label">Modalidad</label>
+              <select className="admin-login-input" value={modalidad} onChange={(e) => setModalidad(e.target.value)}>
+                {diaConfigActual.modalidades.map((m) => (
+                  <option key={m} value={m}>{m}</option>
+                ))}
+              </select>
+            </>
+          ) : (
+            <input type="hidden" value={modalidad} readOnly />
+          )}
 
           <label className="admin-login-label">Motivo de consulta</label>
           <select className="admin-login-input" value={motivoConsulta} onChange={(e) => setMotivoConsulta(e.target.value)}>
@@ -253,7 +258,7 @@ function BookingCalendar() {
           {errorMsg && <p className="booking-error">{errorMsg}</p>}
 
           <button type="submit" className="admin-login-btn" disabled={enviando}>
-            {enviando ? "Agendando..." : "Confirmar cita"}  
+            {enviando ? "Agendando..." : "Confirmar cita"}
           </button>
         </form>
       )}
